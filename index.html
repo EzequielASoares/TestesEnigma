@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferramenta de Texto Avançada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #101010;
+            --primary-color: #181818;
+            --secondary-color: #282828;
+            --accent-color-1: #00A8FF;
+            --accent-color-2: #9A20FF;
+            --text-color: #EAEAEA;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes background-pan {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes border-glow {
+            0% { border-color: var(--accent-color-1); }
+            50% { border-color: var(--accent-color-2); }
+            100% { border-color: var(--accent-color-1); }
+        }
+
+        body {
+            background: linear-gradient(-45deg, #121212, #1a1a2e, #121212, #2e1a1a);
+            background-size: 400% 400%;
+            animation: background-pan 15s ease infinite;
+            color: var(--text-color);
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--primary-color);
+            border-radius: 16px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+            padding: 2.5rem;
+            border: 2px solid;
+            animation: border-glow 5s linear infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: scale(1.02);
+        }
+
+        header h1 {
+            background: linear-gradient(90deg, var(--accent-color-1), var(--accent-color-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        header p {
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.7;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background-color: var(--secondary-color);
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: var(--font-family);
+            resize: vertical;
+            min-height: 120px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color-1);
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.3), 0 0 20px rgba(154, 32, 255, 0.2);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        /* Grid com 2 colunas para os botões de ação */
+        .actions-group {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        button {
+            padding: 1rem 1.5rem;
+            background: linear-gradient(90deg, var(--accent-color-1), var(--accent-color-2));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 168, 255, 0.3), 0 8px 25px rgba(154, 32, 255, 0.2);
+        }
+
+        button:active {
+            transform: translateY(-1px) scale(0.98);
+            box-shadow: 0 4px 15px rgba(0, 168, 255, 0.3), 0 4px 15px rgba(154, 32, 255, 0.2);
+        }
+        
+        #copy-btn, #clear-btn {
+            background: #282828;
+            border: 2px solid #444;
+        }
+        
+        #copy-btn:hover, #clear-btn:hover {
+            border-color: var(--accent-color-1);
+            color: var(--accent-color-1);
+            box-shadow: 0 0 15px rgba(0, 168, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Criptografar Texto</h1>
+            <p>Garanta que seu texto passe por qualquer sistema<br>Testado em diversos sites de segurança contra IA</p>
+        </header>
+
+        <main>
+            <textarea id="text-input" placeholder="Insira o texto original aqui..."></textarea>
+            
+            <div class="button-group">
+                <button id="encrypt-btn">Criptografar Texto</button>
+            </div>
+
+            <textarea id="output-area" readonly placeholder="Seu texto seguro aparecerá aqui..."></textarea>
+            
+            <div class="button-group actions-group">
+                <button id="copy-btn">Copiar</button>
+                <button id="clear-btn">Limpar</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('text-input');
+        const outputArea = document.getElementById('output-area');
+        const encryptBtn = document.getElementById('encrypt-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const clearBtn = document.getElementById('clear-btn');
+
+        const homoglyphMap = {
+            'a': 'а', 'c': 'с', 'e': 'е', 'i': 'і', 'o': 'о', 'p': 'р', 's': 'ѕ', 'x': 'х', 'y': 'у',
+            'A': 'А', 'B': 'В', 'C': 'С', 'E': 'Е', 'H': 'Н', 'K': 'К', 'M': 'М', 'O': 'О', 'P': 'Р', 'T': 'Т', 'X': 'Х'
+        };
+
+        function obfuscateWithHomoglyphs() {
+            let text = textInput.value;
+            outputArea.value = text.split('').map(char => homoglyphMap[char] || char).join('');
+        }
+        
+        function copyToClipboard() {
+            if (!outputArea.value) return; // Não faz nada se não houver texto
+
+            navigator.clipboard.writeText(outputArea.value).then(() => {
+                // Feedback visual para o usuário
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copiado!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 1500);
+            }).catch(err => {
+                console.error('Erro ao copiar texto: ', err);
+            });
+        }
+        
+        function clearAll() {
+            textInput.value = '';
+            outputArea.value = '';
+        }
+
+        encryptBtn.addEventListener('click', obfuscateWithHomoglyphs);
+        copyBtn.addEventListener('click', copyToClipboard);
+        clearBtn.addEventListener('click', clearAll);
+    </script>
+</body>
+</html>
